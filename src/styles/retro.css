@@ -1,34 +1,34 @@
-/* PCA Quest — 16-bit Retro RPG & Arcade Terminal Design System */
+/* PCA Quest — 16-bit SNES Chrono Fantasy RPG Design System */
 
 :root {
-  /* Core surfaces */
-  --bg-obsidian: #0b0f1a;
-  --bg-deep: #070a12;
-  --panel-stone: #141b2d;
-  --panel-stone-alt: #1a233a;
-  --panel-stone-hi: #222e4b;
+  /* Core surfaces — Deep Plum-Mahogany & Warm JRPG Cartridge Windows */
+  --bg-obsidian: #160b1a;
+  --bg-deep: #0d0610;
+  --panel-stone: #241429;
+  --panel-stone-alt: #2e1a35;
+  --panel-stone-hi: #3b2244;
 
-  /* Crisp pixel borders & hard shadows */
-  --border-dim: #2b3859;
-  --border-light: #4a5d8a;
-  --border-gold: #f5c542;
-  --shadow-hard: 0 4px 0 #05070e;
-  --shadow-hard-lg: 0 6px 0 #05070e;
-  --shadow-pixel: 4px 4px 0 #05070e;
+  /* Crisp aged-bronze & imperial-gold pixel borders */
+  --border-dim: #6d4430;
+  --border-light: #c88a3b;
+  --border-gold: #ffcc33;
+  --shadow-hard: 0 4px 0 #0a040d;
+  --shadow-hard-lg: 0 6px 0 #0a040d;
+  --shadow-pixel: 4px 4px 0 #0a040d;
 
-  /* Realm Zone Accents */
-  --accent-cyan: #2ee6d6;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-orange: #fb923c;
-  --accent-crimson: #f43f5e;
-  --accent-gold: #f5c542;
-  --accent-sky: #60a5fa;
+  /* Realm Jewel Accents */
+  --accent-cyan: #56d8f5;
+  --accent-emerald: #3ce3b8;
+  --accent-amber: #ffbe3b;
+  --accent-orange: #ff8a3d;
+  --accent-crimson: #ff3b5c;
+  --accent-gold: #ffcc33;
+  --accent-sky: #78b9ff;
 
-  /* Typography */
-  --text-primary: #f1f5f9;
-  --text-secondary: #b6c2d9;
-  --text-muted: #7c8db0;
+  /* Typography — Warm Antique Ivory & Parchment */
+  --text-primary: #f8f1dc;
+  --text-secondary: #d8c7a8;
+  --text-muted: #a48a9f;
   --font-pixel: 'Press Start 2P', monospace;
   --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -50,11 +50,12 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   background-image:
-    radial-gradient(circle at 20% 0%, rgba(46, 230, 214, 0.08), transparent 40%),
-    radial-gradient(circle at 85% 10%, rgba(244, 63, 94, 0.07), transparent 36%),
-    linear-gradient(rgba(74, 93, 138, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(74, 93, 138, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    radial-gradient(circle at 18% 0%, rgba(255, 204, 51, 0.1), transparent 42%),
+    radial-gradient(circle at 86% 10%, rgba(255, 59, 92, 0.11), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(164, 72, 152, 0.12), transparent 45%),
+    linear-gradient(rgba(200, 138, 59, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200, 138, 59, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
 }
 
 /* Subtle CRT scanline sheen (purely cosmetic, pointer-events none) */
@@ -91,8 +92,8 @@ button:focus-visible,
   background: var(--panel-stone);
   border: 3px solid var(--border-light);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 rgba(255, 226, 158, 0.14),
+    inset 0 -3px 0 rgba(10, 4, 13, 0.45),
     var(--shadow-pixel);
   border-radius: 4px;
 }
@@ -100,9 +101,9 @@ button:focus-visible,
 .pixel-panel-gold {
   border-color: var(--border-gold);
   box-shadow:
-    inset 0 2px 0 rgba(245, 197, 66, 0.18),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.4),
-    4px 4px 0 #05070e;
+    inset 0 2px 0 rgba(255, 204, 51, 0.24),
+    inset 0 -3px 0 rgba(10, 4, 13, 0.48),
+    4px 4px 0 #0a040d;
 }
 
 .pixel-title {

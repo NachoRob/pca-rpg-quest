@@ -952,11 +952,11 @@ export function RpgWorldCanvas({ stages, progress, paused, onOpenStage }: RpgWor
       }
 
       // ---- 2. Render background starfield / obsidian cloud void ----
-      ctx.fillStyle = '#070b14';
+      ctx.fillStyle = '#120816';
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-      // Subtle architectural grid in the void
-      ctx.strokeStyle = 'rgba(74, 93, 138, 0.11)';
+      // Subtle warm bronze architectural grid in the void
+      ctx.strokeStyle = 'rgba(200, 138, 59, 0.1)';
       ctx.lineWidth = 1;
       for (let gx = 0; gx < WORLD_W; gx += 32) {
         ctx.beginPath();
@@ -992,18 +992,18 @@ export function RpgWorldCanvas({ stages, progress, paused, onOpenStage }: RpgWor
         const b = BRIDGES[i];
         const gateUnlocked = prog.unlockedStage >= GATES[i].requiredUnlockedStage;
         // Shadow under bridge
-        pxRect(ctx, b.x, b.y + 6, b.w, b.h, 'rgba(0,0,0,0.48)');
-        // Stone deck
-        pxRect(ctx, b.x, b.y, b.w, b.h, gateUnlocked ? '#2b384e' : '#1b2232');
+        pxRect(ctx, b.x, b.y + 6, b.w, b.h, 'rgba(10,4,13,0.55)');
+        // Warm sandstone-plum deck
+        pxRect(ctx, b.x, b.y, b.w, b.h, gateUnlocked ? '#472c3f' : '#261529');
         // Brick seams
-        ctx.fillStyle = gateUnlocked ? '#3a4c6a' : '#242d42';
+        ctx.fillStyle = gateUnlocked ? '#5e3c52' : '#331d36';
         for (let ty = b.y + 4; ty < b.y + b.h - 4; ty += 12) {
           for (let tx = b.x + 4; tx < b.x + b.w - 6; tx += 16) {
             ctx.fillRect(tx, ty, 12, 8);
           }
         }
         // Golden border rails when unlocked
-        ctx.strokeStyle = gateUnlocked ? '#f5c542' : '#475569';
+        ctx.strokeStyle = gateUnlocked ? '#ffcc33' : '#7a4e38';
         ctx.lineWidth = 2;
         ctx.strokeRect(b.x, b.y, b.w, b.h);
 
