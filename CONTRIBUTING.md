@@ -4,7 +4,7 @@ Thanks for helping make **PCA Quest: Cloud Architect Realm** an even better (and
 
 ## Ways to Contribute
 
-1. **Add or improve PCA exam questions** in `src/data/pcaStages.ts`
+1. **Add or improve PCA exam questions** in `src/data/questions/stage1Architecture.ts` .. `stage5BossSpire.ts`
 2. **Add witty Guardian dialogue or reaction quips** in `src/data/guardianDialogues.ts`
 3. **Add new features** (timed exam mode, question randomization, new GCP certifications like ACE / PDE / Security Engineer)
 4. **Fix bugs or polish UI/accessibility**
@@ -13,7 +13,7 @@ Thanks for helping make **PCA Quest: Cloud Architect Realm** an even better (and
 
 ## Adding New PCA Questions
 
-Questions live in `src/data/pcaStages.ts` inside `PCA_STAGES`. Each question follows the `PcaQuestion` interface in `src/types/game.ts`:
+Questions are organized by stronghold under `src/data/questions/` (`stage1Architecture.ts` through `stage5BossSpire.ts`) and assembled in `src/data/pcaStages.ts`. Each question follows the `PcaQuestion` interface in `src/types/game.ts`:
 
 ```ts
 {

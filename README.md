@@ -11,7 +11,7 @@ A **16-bit pixel-art 2D RPG** to prepare for the **Google Cloud Professional Clo
 ## ✨ Features
 
 - **2D Top-Down Retro RPG World:** Explore 5 interconnected strongholds (`WASD` / Arrow keys, click-to-walk, or mobile D-pad) with custom 16-bit pixel-art sprites, stronghold floor art, ambient particles, and physical energy gates that unlock as you clear each domain.
-- **20 Realistic PCA Exam Scenarios:** 5 strongholds × 4 questions covering all official PCA exam domains and the 4 official case studies (*Mountkirk Games*, *TerramEarth*, *EHR Healthcare*, *Helicopter Racing League*):
+- **60 Realistic PCA Exam Scenarios (Randomized Pool):** 5 strongholds × 12 original questions covering all official PCA exam domains and the 4 official case studies (*Mountkirk Games*, *TerramEarth*, *EHR Healthcare*, *Helicopter Racing League*). Every attempt draws 4 fresh randomized questions (prioritizing unmastered ones) and shuffles options `A–D`:
   1. **Architecture Citadel** (`Arch. Aria`) — Design, Migration & Case Studies
   2. **VPC Fortress** (`Sentinel Kael`) — Hybrid Networking, Security & IAM
   3. **Compute & Data Sanctum** (`Oracle Vega`) — GKE, Cloud Run, Spanner, Bigtable, BigQuery & Dataflow

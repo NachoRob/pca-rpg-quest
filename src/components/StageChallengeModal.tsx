@@ -15,7 +15,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { GUARDIAN_DIALOGUES } from '../data/guardianDialogues';
-import type { StageConfig } from '../types/game';
+import type { PcaQuestion, StageConfig } from '../types/game';
+import {
+  QUESTIONS_PER_RUN,
+  countMasteredInStage,
+  loadMasteredQuestionIds,
+  markQuestionMastered,
+  pickRandomizedQuestions,
+} from '../utils/questionPicker';
 import { sound } from '../utils/sound';
 import { getGuardianSpritePath } from '../utils/sprites';
 
@@ -46,6 +53,11 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
   const [introLineIndex, setIntroLineIndex] = useState<0 | 1>(0);
   const [typedChars, setTypedChars] = useState(0);
 
+  const [masteredIds, setMasteredIds] = useState<Set<string>>(() => loadMasteredQuestionIds());
+  const [runQuestions, setRunQuestions] = useState<PcaQuestion[]>(() =>
+    pickRandomizedQuestions(stage.questions, QUESTIONS_PER_RUN, loadMasteredQuestionIds())
+  );
+
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
@@ -57,10 +69,34 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
 
   const recordedRef = useRef(false);
   const copyTimerRef = useRef<number | null>(null);
+  const prevStageIdRef = useRef(stage.id);
+
+  // Re-draw a fresh randomized run whenever stage.id changes
+  useEffect(() => {
+    if (prevStageIdRef.current === stage.id) return;
+    prevStageIdRef.current = stage.id;
+    const latestMastered = loadMasteredQuestionIds();
+    recordedRef.current = false;
+    setMasteredIds(latestMastered);
+    setRunQuestions(pickRandomizedQuestions(stage.questions, QUESTIONS_PER_RUN, latestMastered));
+    setPhase('intro');
+    setIntroLineIndex(0);
+    setTypedChars(0);
+    setQuestionIndex(0);
+    setSelectedIndex(null);
+    setCorrectCount(0);
+    setEarnedXp(0);
+    setCurrentStreak(0);
+    setMaxStreak(0);
+    setLastBonusXp(0);
+    setCopiedResult(false);
+  }, [stage.id, stage.questions]);
 
   const finished = phase === 'summary';
-  const totalQuestions = stage.questions.length;
-  const currentQuestion = stage.questions[questionIndex];
+  const totalQuestions = runQuestions.length;
+  const currentQuestion = runQuestions[questionIndex] ?? stage.questions[0];
+  const masteredInStage = countMasteredInStage(stage.questions, masteredIds);
+  const allPoolMastered = masteredInStage >= stage.questions.length;
   const answered = selectedIndex !== null;
   const isCorrectAnswer = answered && selectedIndex === currentQuestion.correctIndex;
   const passed = correctCount >= stage.passThreshold;
@@ -138,6 +174,8 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
       const nextStreak = currentStreak + 1;
       const bonus = nextStreak >= 2 ? STREAK_BONUS_XP : 0;
       const gained = currentQuestion.xpReward + bonus;
+      const updatedMastered = markQuestionMastered(currentQuestion.id);
+      setMasteredIds(updatedMastered);
       setCorrectCount((c) => c + 1);
       setCurrentStreak(nextStreak);
       setMaxStreak((m) => Math.max(m, nextStreak));
@@ -176,7 +214,10 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
   };
 
   const handleRetry = () => {
+    const latestMastered = loadMasteredQuestionIds();
     recordedRef.current = false;
+    setMasteredIds(latestMastered);
+    setRunQuestions(pickRandomizedQuestions(stage.questions, QUESTIONS_PER_RUN, latestMastered));
     setQuestionIndex(0);
     setSelectedIndex(null);
     setCorrectCount(0);
@@ -527,7 +568,22 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <span
+                className="pixel-mono"
+                title="Unique questions mastered in this stage pool"
+                style={{
+                  padding: '4px 8px',
+                  border: `2px solid ${allPoolMastered ? 'var(--accent-emerald)' : 'var(--border-dim)'}`,
+                  background: allPoolMastered ? '#0d261f' : 'var(--bg-deep)',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  color: allPoolMastered ? 'var(--accent-emerald)' : 'var(--text-secondary)',
+                }}
+              >
+                POOL: {masteredInStage}/{stage.questions.length} MASTERED
+              </span>
               <span
                 className="streak-chip"
                 title="Current correct answer streak"
@@ -612,7 +668,7 @@ export function StageChallengeModal({ stage, onClose, onComplete }: StageChallen
 
                 return (
                   <button
-                    key={idx}
+                    key={`${currentQuestion.id}-${idx}`}
                     type="button"
                     disabled={answered}
                     onClick={() => handleSelectOption(idx)}
