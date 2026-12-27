@@ -1,0 +1,196 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: players
+// Document ID: {uid} (matches Firebase Auth UID)
+// Fields:
+//   - uid: string (required, immutable, must equal path {uid} and request.auth.uid)
+//   - displayName: string (required, 1..80 chars) - Player display name for leaderboard
+//   - photoURL: string | null (optional, <= 2048 chars, http/https URL or empty) - Avatar URL
+//   - xp: number (required, 0..100000) - Total experience points
+//   - unlockedStage: int (required, 1..6) - Highest unlocked RPG stage
+//   - completedStages: list (required, max 5 items) - Completed stage identifiers
+//   - stageBestScores: map (required, max 5 entries) - Best score per stage
+//   - badges: list (required, max 10 items) - Earned achievement badges
+//   - totalAttempts: int (required, 0..10000) - Total quiz/encounter attempts
+//   - bestStreak: int (required, 0..100) - Longest answer streak
+//   - updatedAt: timestamp | string (optional, ISO 8601 string <= 64 chars or Firestore timestamp)
+//
+// Note: No PII (email, phone, address, etc.) is permitted in `players/{uid}`
+// so authenticated leaderboard reads cannot expose sensitive user data.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource by path UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field matches the authenticated user on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate that all required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields (prevents schema pollution & PII injection)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure immutable fields are not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 64 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Validate that a list is a list and enforces max size limits
+    function isValidList(listData, maxSize) {
+      return listData is list && listData.size() <= maxSize;
+    }
+
+    // Validate optional photoURL (omitted, null, empty string, or bounded http/https URL)
+    function isValidOptionalPhotoURL(data) {
+      return !('photoURL' in data) ||
+        data.photoURL == null ||
+        (data.photoURL is string &&
+          data.photoURL.size() <= 2048 &&
+          (data.photoURL == '' || isValidUrl(data.photoURL)));
+    }
+
+    // Validate optional updatedAt (omitted, Firestore timestamp, or bounded ISO 8601 date string)
+    function isValidOptionalUpdatedAt(data) {
+      return !('updatedAt' in data) ||
+        data.updatedAt is timestamp ||
+        isValidDateString(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidPlayer(data, uid) {
+      let allowedFields = [
+        'uid',
+        'displayName',
+        'photoURL',
+        'xp',
+        'unlockedStage',
+        'completedStages',
+        'stageBestScores',
+        'badges',
+        'totalAttempts',
+        'bestStreak',
+        'updatedAt'
+      ];
+      let requiredFields = [
+        'uid',
+        'displayName',
+        'xp',
+        'unlockedStage',
+        'completedStages',
+        'stageBestScores',
+        'badges',
+        'totalAttempts',
+        'bestStreak'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(requiredFields) &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        isValidOptionalPhotoURL(data) &&
+        data.xp is number &&
+        data.xp >= 0 &&
+        data.xp <= 100000 &&
+        data.unlockedStage is int &&
+        data.unlockedStage >= 1 &&
+        data.unlockedStage <= 6 &&
+        isValidList(data.completedStages, 5) &&
+        data.stageBestScores is map &&
+        data.stageBestScores.size() <= 5 &&
+        isValidList(data.badges, 10) &&
+        data.totalAttempts is int &&
+        data.totalAttempts >= 0 &&
+        data.totalAttempts <= 10000 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.bestStreak <= 100 &&
+        isValidOptionalUpdatedAt(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Player profiles & RPG progress (non-PII leaderboard data)
+    match /players/{uid} {
+      // Authenticated users can read (get & list) player profiles for the in-game leaderboard
+      allow read: if isAuthenticated();
+
+      // Players can only create their own profile with strictly validated schema & bounds
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidPlayer(request.resource.data, uid);
+
+      // Players can only update their own profile; uid is immutable and full schema is re-validated
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidPlayer(request.resource.data, uid);
+
+      // Players can delete only their own profile (for progress reset)
+      allow delete: if isOwner(uid);
+    }
+
+    // ===============================================================
+    // Default Deny All Other Collections & Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
